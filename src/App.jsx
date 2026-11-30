@@ -29,9 +29,10 @@ function App() {
   }
   const total = expenses.reduce((sum, expense) => sum + expense.amount,0);
 
-  useEffect(() => 
-  localStorage.setItem('expenses', JSON.stringify(expenses))
-  );
+  useEffect(() => {
+    localStorage.setItem('expenses', JSON.stringify(expenses));
+  },[expenses]);
+  
   function handleDeleteExpense(idToDelete){
     const updateExpenses = expenses.filter((expense) => expense.id !== idToDelete);
     setExpenses(updateExpenses);
