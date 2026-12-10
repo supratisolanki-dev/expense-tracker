@@ -45,6 +45,9 @@ function App() {
         year: 'numeric',
   });
   
+  const isSelectedInView = selectedDate.startsWith(monthPrefix);
+  const showDaySection = !showCalendar || isSelectedInView;
+
   function handleAddExpense(){
     // console.log("Name:", expenseName, "Amount:",expenseAmount);
     if(Number(expenseAmount) <= 0) return;
@@ -74,35 +77,45 @@ function App() {
   return (
     <div>
      <h1>Expense Tracker</h1>
+
      <button onClick={() => setShowCalendar(!showCalendar)}>
       {showCalendar ? 'Hide Calendar' : 'Show Calendar'}
      </button>
      {showCalendar &&(     
       <Calendar 
-      selectedDate={selectedDate} 
-      onSelectDate={setSelectedDate} 
-      viewYear={viewYear}
-      viewMonth={viewMonth}
-      setViewYear={setViewYear}
-      setViewMonth={setViewMonth}
+        selectedDate={selectedDate} 
+        onSelectDate={setSelectedDate} 
+        viewYear={viewYear}
+        viewMonth={viewMonth}
+        setViewYear={setViewYear}
+        setViewMonth={setViewMonth}
       />     
       )}
-     <input type="text" value={expenseName} onChange={(e) => setExpenseName(e.target.value)} placeholder='Expense Name'/>
-     <input type="number" value={expenseAmount} onChange={(e) =>  setExpenseAmount(e.target.value)} placeholder='Expense Amount'/>
-     <button onClick={handleAddExpense}>Add Expense</button>
+     
+     { showDaySection ? (
+        <>
+        <input type="text" value={expenseName} onChange={(e) => setExpenseName(e.target.value) } placeholder="Expense Name" />
+        <input type="text" value={expenseAmount} onChange={(e) => setExpenseAmount(e.target.value)} placeholder="Expense Amount" />
+        <button onClick={handleAddExpense}>Add Expense</button>
 
-      <ul style={{ listStyle: 'none', padding: 0}}>
-        {dayExpenses.map((expense) => (
-          <li key={expense.id}>
-            {expense.name}  -  {expense.amount} Rs. {' '}
-            <button onClick={() => handleDeleteExpense(expense.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
-      {dayExpenses.length === 0 && <p> No expenses on this day.</p>}
-      <h3>Spent on {selectedDate}: Rs. {dayTotal}</h3> 
-      <h4>Spent in {monthLabel}: Rs. {monthTotal}</h4>
-      <h2>Total Expenses Amount Rs. {total}</h2>
+        <ul style={{listStyle: 'none', padding:0}}>
+            {dayExpenses.map((expense)=>(
+                <li key={expense.id}>
+                    {expense.name} = {expense.amount} Rs. {''}
+                    <button onClick={() => handleDeleteExpense(expense.id)}>Delete</button>
+                </li>
+            )
+        )}
+        </ul>
+        {dayExpenses.length === 0 && <p>No Expenses on this day.</p>}
+        <h3>Spent on {selectedDate}: Rs. {dayTotal}</h3>
+        </>
+        ) : (
+            <p>Select a date in {monthLabel} to see or add expenses.</p>
+        )}
+
+        <h4>Spent in {monthLabel}: Rs. {monthTotal}</h4>
+        <h2>Total Expenses Amount Rs. {total}</h2>
     </div>
   )
 }

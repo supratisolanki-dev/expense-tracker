@@ -4,6 +4,8 @@ const monthNames =[
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
+const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 function formatDate(year, month, day) {
   const m = String(month + 1).padStart(2, '0');
   const d = String(day).padStart(2, '0');
@@ -48,6 +50,12 @@ function Calendar({ selectedDate, onSelectDate, viewMonth, viewYear, setViewMont
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px' }}>
+        {weekDays.map((name) => (
+          <div key={name} style={{textAlign: 'center'}}>
+            <strong> {name} </strong>
+          </div>
+        ))}
+
         {blanks.map((_, i) => <div key={'blank' + i} />)}
         {days.map((day) => {
           const dateString = formatDate(viewYear, viewMonth, day);
