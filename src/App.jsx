@@ -48,11 +48,22 @@ function App() {
   const isSelectedInView = selectedDate.startsWith(monthPrefix);
   const showDaySection = !showCalendar || isSelectedInView;
 
+  const [error, setError] = useState('');
+
   function handleAddExpense(){
     // console.log("Name:", expenseName, "Amount:",expenseAmount);
-    if(Number(expenseAmount) <= 0) return;
-    if(expenseName.trim() === '' || expenseAmount.trim() === '') return;
+    //validation for expense name and expense amount fields
+    if(Number(expenseAmount) <= 0){
+        setError('Amount must be greater than 0.');
+        return;
+    };
+    if(expenseName.trim() === ''){
+        setError('Please enter an expense name.');
+        return;
+    };
     if(selectedDate === '' || selectedDate> getToday()) return;
+
+    setError('');
     const newExpense = {
       id:Date.now(),
       name: expenseName,
@@ -95,13 +106,15 @@ function App() {
      { showDaySection ? (
         <>
         <input type="text" value={expenseName} onChange={(e) => setExpenseName(e.target.value) } placeholder="Expense Name" />
-        <input type="text" value={expenseAmount} onChange={(e) => setExpenseAmount(e.target.value)} placeholder="Expense Amount" />
+        <input type="number" min="1" value={expenseAmount} onChange={(e) => setExpenseAmount(e.target.value)} placeholder="Expense Amount" />
         <button onClick={handleAddExpense}>Add Expense</button>
+        {/*if error(if number <= 0 or no expense name) found then show under both input types */}
+        {error && <p style={{color: 'red'}}> {error} </p>}  
 
         <ul style={{listStyle: 'none', padding:0}}>
             {dayExpenses.map((expense)=>(
                 <li key={expense.id}>
-                    {expense.name} = {expense.amount} Rs. {''}
+                    {expense.name} = {expense.amount} Rs. {' '}
                     <button onClick={() => handleDeleteExpense(expense.id)}>Delete</button>
                 </li>
             )
