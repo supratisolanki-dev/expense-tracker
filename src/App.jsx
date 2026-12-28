@@ -1,5 +1,6 @@
 import { useState , useEffect } from 'react'
 import Calendar from './Calendar';
+import './App.css';
 
 function getToday(){
   const d= new Date();
@@ -50,6 +51,11 @@ function App() {
 
   const [error, setError] = useState('');
 
+  function resetExpenseForm(){
+    setExpenseName('');
+    setExpenseAmount('');
+    setError('');
+  }
   function handleAddExpense(){
     // console.log("Name:", expenseName, "Amount:",expenseAmount);
     //validation for expense name and expense amount fields
@@ -86,49 +92,210 @@ function App() {
     setExpenses(updateExpenses);
   }
   return (
-    <div>
-     <h1>Expense Tracker</h1>
+    <div className="app-container">
+      <header className="app-header">
+        <h1>Expense Tracker</h1>
+        <p>Track and manage your daily expenses.</p>
+      </header>
+    
+      <section className='summary-grid'>
+        <div className='summary-card daily-card'>
+          <p className="summary-label">Daily Expenses</p>
+          <h2> Rs. {dayTotal.toLocaleString('en-IN')}</h2>
+          <p className="summary-description">
+            {selectedDate}
+          </p>
+        </div>
 
-     <button onClick={() => setShowCalendar(!showCalendar)}>
+        <div className="summary-card monthly-card">
+          <p className="summary-label">Monthly Expenses</p>
+          <h2> Rs. {monthTotal.toLocaleString('en-IN')}</h2>
+          <p className="summary-description">
+            {monthLabel}
+          </p>
+        </div>
+
+        <div className="summary-card total-card">
+          <p className="summary-label">Total Expenses</p>
+          <h2>Rs. {total.toLocaleString('en-IN')}</h2>
+          <p className='summary-description'> All time</p>
+        </div>
+      </section>
+
+
+<section className="expense-panel">
+
+  <div className="panel-header">
+    <h2>Add Expense</h2>
+
+    <button
+      type="button"
+      className="secondary-button"
+      onClick={() => setShowCalendar(!showCalendar)}
+    >
       {showCalendar ? 'Hide Calendar' : 'Show Calendar'}
-     </button>
-     {showCalendar &&(     
-      <Calendar 
-        selectedDate={selectedDate} 
-        onSelectDate={setSelectedDate} 
-        viewYear={viewYear}
-        viewMonth={viewMonth}
-        setViewYear={setViewYear}
-        setViewMonth={setViewMonth}
-      />     
+    </button>
+  </div>
+
+  <p className="selected-date">
+    Selected date: {selectedDate}
+  </p>
+
+  {/* Calendar */}
+  {showCalendar && (
+    <Calendar
+      selectedDate={selectedDate}
+      onSelectDate={(date)=> {
+        setSelectedDate(date);
+        resetExpenseForm();
+      }}
+      viewYear={viewYear}
+      viewMonth={viewMonth}
+      setViewYear={(year) => {
+        setViewYear(year);
+        resetExpenseForm();
+      }}
+      setViewMonth={(month) => {
+        setViewMonth(month); 
+        resetExpenseForm();
+      }}
+    />
+  )}
+
+  {showDaySection ? (
+    <>
+      {/* Expense form */}
+      <form
+        className="expense-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleAddExpense();
+        }}
+        noValidate
+      >
+        <div className="form-group">
+          <label htmlFor="expenseName">
+            Expense Name
+          </label>
+
+          <input
+            id="expenseName"
+            type="text"
+            value={expenseName}
+            onChange={(e) => setExpenseName(e.target.value)}
+            placeholder="e.g. Lunch"
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="expenseAmount">
+            Amount (Rs.)
+          </label>
+
+          <input
+            id="expenseAmount"
+            type="number"
+            min="1"
+            value={expenseAmount}
+            onChange={(e) => setExpenseAmount(e.target.value)}
+            placeholder="e.g. 150"
+          />
+        </div>
+
+        <button type="submit" className="primary-button">
+          + Add Expense
+        </button>
+      </form>
+
+      {/* Validation error */}
+      {error && (
+        <p style={{ color: 'red' }}>{error}</p>
       )}
-     
-     { showDaySection ? (
-        <>
-        <input type="text" value={expenseName} onChange={(e) => setExpenseName(e.target.value) } placeholder="Expense Name" />
-        <input type="number" min="1" value={expenseAmount} onChange={(e) => setExpenseAmount(e.target.value)} placeholder="Expense Amount" />
-        <button onClick={handleAddExpense}>Add Expense</button>
-        {/*if error(if number <= 0 or no expense name) found then show under both input types */}
-        {error && <p style={{color: 'red'}}> {error} </p>}  
 
-        <ul style={{listStyle: 'none', padding:0}}>
-            {dayExpenses.map((expense)=>(
-                <li key={expense.id}>
-                    {expense.name} = {expense.amount} Rs. {' '}
-                    <button onClick={() => handleDeleteExpense(expense.id)}>Delete</button>
-                </li>
-            )
-        )}
-        </ul>
-        {dayExpenses.length === 0 && <p>No Expenses on this day.</p>}
-        <h3>Spent on {selectedDate}: Rs. {dayTotal}</h3>
-        </>
-        ) : (
-            <p>Select a date in {monthLabel} to see or add expenses.</p>
-        )}
+      
+  {/* Daily Transactions */}
+  <section className="transaction-section">
 
-        <h4>Spent in {monthLabel}: Rs. {monthTotal}</h4>
-        <h2>Total Expenses Amount Rs. {total}</h2>
+  <div className="transaction-header">
+    <div>
+      <h2>Daily Transactions</h2>
+      <p>Expenses for {selectedDate}</p>
+    </div>
+
+    <span className="transaction-count">
+      {dayExpenses.length}{' '} 
+      {dayExpenses.length === 1 ? 'transaction' : 'transactions'}
+    </span>
+  </div>
+
+  {dayExpenses.length > 0 ? (
+    <>
+      <div className="table-wrapper">
+        <table className="expense-table">
+
+          <thead>
+            <tr>
+              <th scope="col">Sr. No.</th>
+              <th scope="col">Expense Name</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {dayExpenses.map((expense, index) => (
+              <tr key={expense.id}>
+                <td>{index + 1}</td>
+
+                <td>{expense.name}</td>
+
+                <td>
+                  Rs. {expense.amount.toLocaleString('en-IN')}
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    className="delete-button"
+                    onClick={() => handleDeleteExpense(expense.id)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+
+        </table>
+      </div>
+
+      <div className="transaction-total">
+        <span>Daily Total</span>
+        <strong>
+          Rs. {dayTotal.toLocaleString('en-IN')}
+        </strong>
+      </div>
+    </>
+      ) : (
+        <div className="empty-state">
+          <h3>No expenses recorded</h3>
+          <p>Add an expense to start tracking your spending.</p>
+        </div>
+      )}
+
+</section>
+
+      </>
+      ) : (
+        <p>
+          Select a date in {monthLabel} to see or add expenses.
+        </p>
+      )}
+
+    </section>
+
+
+        
     </div>
   )
 }

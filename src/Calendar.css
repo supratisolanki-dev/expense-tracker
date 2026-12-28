@@ -1,0 +1,131 @@
+
+/* Calendar container */
+.calendar-container {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+/* Month navigation */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.calendar-month {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Navigation buttons */
+.calendar-nav-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.calendar-nav-button:hover:not(:disabled) {
+  background-color: #eef2ff;
+}
+
+.calendar-nav-button:disabled {
+  background-color: #f8fafc;
+  color: #cbd5e1;
+}
+
+/* Calendar grid */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Weekday labels */
+.calendar-weekday {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-bottom: 8px;
+}
+
+/* Date buttons */
+.calendar-day {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+/* Hover state */
+.calendar-day:hover:not(:disabled):not(.selected) {
+  background-color: #eef2ff;
+  color: var(--primary);
+}
+
+/* Today's date */
+.calendar-day.today {
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Selected date */
+.calendar-day.selected {
+  background-color: var(--primary);
+  color: white;
+  font-weight: 600;
+}
+
+/* Future dates */
+.calendar-day:disabled {
+  background-color: #f8fafc;
+  color: #cbd5e1;
+}
+
+/* Calendar footer */
+.calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Small screens */
+@media (max-width: 480px) {
+  .calendar-container {
+    padding: 10px;
+  }
+
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .calendar-day {
+    font-size: 12px;
+  }
+
+  .calendar-weekday {
+    font-size: 10px;
+  }
+}

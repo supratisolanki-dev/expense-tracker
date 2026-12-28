@@ -1,3 +1,4 @@
+import './Calendar.css';
 
 const monthNames =[
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -41,38 +42,83 @@ function Calendar({ selectedDate, onSelectDate, viewMonth, viewYear, setViewMont
       setViewMonth(viewMonth + 1);
     }
   }
-  return (
-    <div>
-      <div>
-        <button onClick={goPrevMonth}>&lt;</button>
-        <strong> {monthNames[viewMonth]}  {viewYear} </strong>
-        <button onClick={goNextMonth} disabled={isCurrentMonth}>&gt;</button>
-      </div>
+  
+return (
+  <div className="calendar-container">
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px' }}>
-        {weekDays.map((name) => (
-          <div key={name} style={{textAlign: 'center'}}>
-            <strong> {name} </strong>
-          </div>
-        ))}
+    {/* Calendar navigation */}
+    <div className="calendar-header">
+      <button
+        type="button"
+        className="calendar-nav-button"
+        onClick={goPrevMonth}
+        aria-label="Previous month"
+      >
+        &lt;
+      </button>
 
-        {blanks.map((_, i) => <div key={'blank' + i} />)}
-        {days.map((day) => {
-          const dateString = formatDate(viewYear, viewMonth, day);
-          return (
-            <button
-              key={day}
-              onClick={() => onSelectDate(dateString)}
-              disabled={dateString > today}
-              style={dateString === selectedDate ? { border: '2px solid dodgerblue' } : {}}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
+      <strong className="calendar-month">
+        {monthNames[viewMonth]} {viewYear}
+      </strong>
+
+      <button
+        type="button"
+        className="calendar-nav-button"
+        onClick={goNextMonth}
+        disabled={isCurrentMonth}
+        aria-label="Next month"
+      >
+        &gt;
+      </button>
     </div>
-  );
+
+    {/* Calendar grid */}
+    <div className="calendar-grid">
+
+      {weekDays.map((name) => (
+        <div key={name} className="calendar-weekday">
+          {name}
+        </div>
+      ))}
+
+      {blanks.map((_, i) => (
+        <div key={'blank' + i} />
+      ))}
+
+      {days.map((day) => {
+        const dateString = formatDate(
+          viewYear,
+          viewMonth,
+          day
+        );
+
+        return (
+          <button
+            key={day}
+            type="button"
+            onClick={() => onSelectDate(dateString)}
+            disabled={dateString > today}
+            aria-pressed={dateString === selectedDate}
+            className={`calendar-day
+              ${dateString === today ? 'today' : ''}
+              ${dateString === selectedDate ? 'selected' : ''}
+            `}
+          >
+            {day}
+          </button>
+        );
+      })}
+
+    </div>
+
+    <div className="calendar-footer">
+      <span>Selected date: {selectedDate}</span>
+      <span>Future dates disabled</span>
+    </div>
+
+      </div>
+    );
+ 
 }
 
 export default Calendar;
