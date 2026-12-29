@@ -27,6 +27,8 @@ function App() {
   );
   const [expenseName, setExpenseName] = useState('');
   const [expenseAmount, setExpenseAmount] = useState('');
+  const [editingId, setEditingId] = useState(null);
+
   const [selectedDate, setSelectedDate] = useState(getToday());
 
   const [showCalendar, setShowCalendar] = useState(false);
@@ -49,36 +51,95 @@ function App() {
   const isSelectedInView = selectedDate.startsWith(monthPrefix);
   const showDaySection = !showCalendar || isSelectedInView;
 
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({
+    name: '',
+    amount: '',
+  });
 
   function resetExpenseForm(){
     setExpenseName('');
     setExpenseAmount('');
-    setError('');
+    setEditingId(null);
+
+    setErrors({
+      name: '',
+      amount: '',
+    });
   }
+
+
   function handleAddExpense(){
     // console.log("Name:", expenseName, "Amount:",expenseAmount);
     //validation for expense name and expense amount fields
-    if(Number(expenseAmount) <= 0){
-        setError('Amount must be greater than 0.');
-        return;
-    };
-    if(expenseName.trim() === ''){
-        setError('Please enter an expense name.');
-        return;
-    };
-    if(selectedDate === '' || selectedDate> getToday()) return;
 
-    setError('');
+  const validationErrors = {
+    name: '',
+    amount: '',
+  };
+
+  const amount = Number(expenseAmount);
+
+  // Validate expense name
+  if (expenseName.trim() === '') {
+    validationErrors.name = 'Please enter an expense name.';
+  }
+
+  // Validate expense amount
+  if (expenseAmount.trim() === '') {
+    validationErrors.amount = 'Please enter an expense amount.';
+  } else if (!Number.isFinite(amount) || amount <= 0) {
+    validationErrors.amount = 'Amount must be greater than 0.';
+  }
+
+  // Update error state
+  setErrors(validationErrors);
+
+  // Stop execution if any validation error exists
+  if (validationErrors.name || validationErrors.amount) {
+    return;
+  }
+
+  if(selectedDate === '' || selectedDate> getToday()) return;
+
+      
+  setErrors({
+    name: '',
+    amount: '',
+  });
+
+  if (editingId !== null) {
+  // Update existing expense
+  setExpenses((prevExpenses) =>
+    prevExpenses.map((expense) =>
+      expense.id === editingId
+        ? {
+            ...expense,
+            name: expenseName.trim(),
+            amount: Number(expenseAmount),
+          }
+        : expense
+    )
+  );
+
+  setEditingId(null);
+  } else {
+    // Add new expense
     const newExpense = {
-      id:Date.now(),
-      name: expenseName,
-      amount:Number(expenseAmount),
+      id: Date.now(),
+      name: expenseName.trim(),
+      amount: Number(expenseAmount),
       date: selectedDate,
     };
-    setExpenses([...expenses, newExpense]);
-    setExpenseName('');
-    setExpenseAmount('');
+
+    setExpenses((prevExpenses) => [
+      ...prevExpenses,
+      newExpense,
+    ]);
+  }
+
+  setExpenseName('');
+  setExpenseAmount('');
+
 
   }
   const total = expenses.reduce((sum, expense) => sum + expense.amount,0);
@@ -90,6 +151,25 @@ function App() {
   function handleDeleteExpense(idToDelete){
     const updateExpenses = expenses.filter((expense) => expense.id !== idToDelete);
     setExpenses(updateExpenses);
+
+    if(editingId === idToDelete){
+      resetExpenseForm();
+    }
+  }
+
+  function handleEditExpense(expense){
+    setEditingId(expense.id);
+    setExpenseName(expense.name);
+    setExpenseAmount(String(expense.amount));
+
+    setErrors({
+      name: '',
+      amount: '',
+    });
+  }
+
+  function handleCancelEdit(){
+    resetExpenseForm();
   }
   return (
     <div className="app-container">
@@ -126,7 +206,7 @@ function App() {
 <section className="expense-panel">
 
   <div className="panel-header">
-    <h2>Add Expense</h2>
+    <h2>{editingId !== null ? "Edit Expense" : "Add Expense"}</h2>
 
     <button
       type="button"
@@ -144,6 +224,7 @@ function App() {
   {/* Calendar */}
   {showCalendar && (
     <Calendar
+      expenses={expenses}
       selectedDate={selectedDate}
       onSelectDate={(date)=> {
         setSelectedDate(date);
@@ -172,7 +253,7 @@ function App() {
           handleAddExpense();
         }}
         noValidate
-      >
+       >
         <div className="form-group">
           <label htmlFor="expenseName">
             Expense Name
@@ -182,10 +263,22 @@ function App() {
             id="expenseName"
             type="text"
             value={expenseName}
-            onChange={(e) => setExpenseName(e.target.value)}
+            onChange={(e) =>{
+              const value = e.target.value;
+              setExpenseName(value);
+
+              if(value.trim() !== ''){
+                setErrors((prev)  => ({
+                  ...prev, 
+                  name:'',
+                }));
+              }
+            }}
             placeholder="e.g. Lunch"
           />
+          {errors.name && (<p className="field-error"> {errors.name}</p>)}
         </div>
+
 
         <div className="form-group">
           <label htmlFor="expenseAmount">
@@ -197,21 +290,44 @@ function App() {
             type="number"
             min="1"
             value={expenseAmount}
-            onChange={(e) => setExpenseAmount(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setExpenseAmount(value);
+
+              if(
+                value.trim() !== '' && Number.isFinite(Number(value)) && Number(value) > 0
+              ){
+                setErrors((prev) => ({
+                  ...prev,
+                  amount:'',
+                }));
+              }
+            }}
             placeholder="e.g. 150"
           />
+          {errors.amount && (
+            <p className="field-error">{errors.amount}</p>
+          )
+
+          }
         </div>
 
-        <button type="submit" className="primary-button">
-          + Add Expense
-        </button>
+        <div className="form-actions">
+          <button type="submit" className="primary-button">
+            {editingId !== null ? "Update Expense" : "Add Expense"}
+          </button>
+
+          {editingId !== null && (
+            <button
+              type="button"
+              className="cancel-button"
+              onClick={handleCancelEdit}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
-
-      {/* Validation error */}
-      {error && (
-        <p style={{ color: 'red' }}>{error}</p>
-      )}
-
       
   {/* Daily Transactions */}
   <section className="transaction-section">
@@ -254,13 +370,22 @@ function App() {
                 </td>
 
                 <td>
-                  <button
-                    type="button"
-                    className="delete-button"
-                    onClick={() => handleDeleteExpense(expense.id)}
-                  >
-                    Delete
-                  </button>
+                  <div className="action-buttons">
+                    <button 
+                      type="button"
+                      className="edit-button"
+                      onClick={() => handleEditExpense(expense)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => handleDeleteExpense(expense.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

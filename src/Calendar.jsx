@@ -13,7 +13,7 @@ function formatDate(year, month, day) {
   return `${year}-${m}-${d}`;
 }
 
-function Calendar({ selectedDate, onSelectDate, viewMonth, viewYear, setViewMonth, setViewYear}) {
+function Calendar({expenses, selectedDate, onSelectDate, viewMonth, viewYear, setViewMonth, setViewYear}) {
   const now = new Date();
   const today = formatDate(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -24,6 +24,10 @@ function Calendar({ selectedDate, onSelectDate, viewMonth, viewYear, setViewMont
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
   const blanks = Array.from({ length: firstDay });
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+  const expenseDates= new Set(
+    expenses.map((expense) => expense.date)
+  );
 
   function goPrevMonth(){
     if(viewMonth === 0){
@@ -102,6 +106,7 @@ return (
             className={`calendar-day
               ${dateString === today ? 'today' : ''}
               ${dateString === selectedDate ? 'selected' : ''}
+              ${expenseDates.has(dateString) ? 'has-expense' : ''}
             `}
           >
             {day}
@@ -114,6 +119,10 @@ return (
     <div className="calendar-footer">
       <span>Selected date: {selectedDate}</span>
       <span>Future dates disabled</span>
+    </div>
+    <div className="calendar-legend">
+      <span className="legend-dot"></span>
+      <span>Expenses recorded</span>
     </div>
 
       </div>

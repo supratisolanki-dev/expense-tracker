@@ -154,7 +154,6 @@
 
 /* Add Expense button */
 .primary-button {
-  grid-column: 1 / -1;
   padding: 12px 20px;
   background-color: var(--primary);
   color: white;
@@ -351,4 +350,70 @@
     min-height: 36px;
   }
 
+}
+
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-button {
+  padding: 8px 12px;
+  background-color: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  background-color: #e0e7ff;
+}
+
+@media (max-width: 480px) {
+  .action-buttons {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+
+/* Expense form action buttons */
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.form-actions .primary-button {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Cancel edit button */
+.cancel-button {
+  flex: 0 0 100px;
+  padding: 10px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cancel-button:hover {
+  background-color: #f1f5f9;
 }
